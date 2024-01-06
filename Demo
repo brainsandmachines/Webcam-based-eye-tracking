@@ -23,9 +23,9 @@
 <body></body>
 <script>
   var css = '<style>';
-      css += 'body { background-color: rgb(127, 127, 127); }'; // Set the background color to RGB (127, 127, 127)
-      css += '</style>';
-      document.head.innerHTML += css;
+  css += 'body { background-color: rgb(127, 127, 127); }'; // Set the background color to RGB (127, 127, 127)
+  css += '</style>';
+  document.head.innerHTML += css;
 
   var jsPsych = initJsPsych({
     extensions: [
@@ -34,7 +34,7 @@
   });
 
   var stringArray = [];
-  for (var i = 0; i < 3; i++) {
+  for (var i = 0; i < 50; i++) {
     j = i + 1
     stringArray[i] = "https://res.cloudinary.com/dk2mwod5t/image/upload/" + j + ".jpg";
   }
@@ -102,7 +102,6 @@
   var recalibrate_instructions = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
-      <p>The accuracy of the calibration is a little lower than we'd like.</p>
       <p>Let's try calibrating one more time.</p>
       <p>On the next screen, look at the dots and click on them.<p>
     `,
@@ -143,18 +142,24 @@
 
   var trial = {
     type: jsPsychImageKeyboardResponse,
-    timeline: stringArray.map(function (url) {
-      return {
+    timeline: stringArray.map(function (url, index) {
+      var trial_timeline = [];
+      // After every 5 photos (excluding the first 5), add recalibration
+      if(index > 0 && (index) % 5 === 0) {
+        trial_timeline.push(recalibrate);
+      }
+      trial_timeline.push({
         stimulus: url,
         on_finish: function (data) {
           fixation_data.push(data);
         }
-      };
-    }),
+      });
+
+      return trial_timeline;
+    }).flat(),
     choices: "NO_KEYS",
     trial_duration: 3000,
     post_trial_gap: 1000,
-    // fullscreen: true,  // Set fullscreen property to true
     extensions: [
       {
         type: jsPsychExtensionWebgazer,
