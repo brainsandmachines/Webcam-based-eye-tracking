@@ -12,16 +12,41 @@
   <script src="https://unpkg.com/@jspsych/plugin-webgazer-validate@1.0.3"></script>
   <script src="https://cdn.jsdelivr.net/gh/jspsych/jspsych@jspsych@7.0.0/examples/js/webgazer/webgazer.js"></script>
   <script src="https://unpkg.com/@jspsych/extension-webgazer@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-fullscreen@1.2.1"></script>
   <link rel="stylesheet" href="https://unpkg.com/jspsych@7.3.4/css/jspsych.css" />
   <style>
     .jspsych-btn {
       margin-bottom: 10px;
     }
+
   </style>
 </head>
 
 <body></body>
 <script>
+  
+  function getViewport() {
+      var viewPortWidth;
+      var viewPortHeight;
+
+      if (typeof window.innerWidth != 'undefined') {
+        viewPortWidth = window.innerWidth;
+        viewPortHeight = window.innerHeight;
+      } else if (
+        typeof document.documentElement != 'undefined' &&
+        typeof document.documentElement.clientWidth != 'undefined' &&
+        document.documentElement.clientWidth != 0
+      ) {
+        viewPortWidth = document.documentElement.clientWidth;
+        viewPortHeight = document.documentElement.clientHeight;
+      } else {
+        viewPortWidth = document.getElementsByTagName('body')[0].clientWidth;
+        viewPortHeight = document.getElementsByTagName('body')[0].clientHeight;
+      }
+
+      return [viewPortWidth, viewPortHeight];
+  }
+
   var css = '<style>';
   css += 'body { background-color: rgb(127, 127, 127); }'; // Set the background color to RGB (127, 127, 127)
   css += '</style>';
@@ -32,6 +57,18 @@
       { type: jsPsychExtensionWebgazer }
     ]
   });
+  // Hide the scrollbar for the entire document
+  document.body.style.overflow = 'auto';
+  // Get viewport width and height
+  var [viewportWidth, viewportHeight] = getViewport();
+  // Define stimulus width and height based on viewport
+  var stimulusWidth = Math.min(viewportWidth, 1024); // Set the maximum width to 768
+  var stimulusHeight = Math.min(viewportHeight, 768)*0.98; // Set the maximum height to 1024
+
+  var enter_full_screen = {
+    type: jsPsychFullscreen,
+    fullscreen_mode: true
+  }
 
   var stringArray = [];
   for (var i = 0; i < 50; i++) {
@@ -43,6 +80,7 @@
     type: jsPsychPreload,
     images: stringArray
   }
+
   var camera_instructions = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
@@ -146,10 +184,13 @@
       var trial_timeline = [];
       // After every 5 photos (excluding the first 5), add recalibration
       if(index > 0 && (index) % 5 === 0) {
-        trial_timeline.push(recalibrate);
+        timeline: [calibration_instructions, calibration, validation_instructions, validation, recalibrate]
       }
       trial_timeline.push({
         stimulus: url,
+        //stimulus_width: stimulusWidth,
+        stimulus_height: stimulusHeight,
+        maintain_aspect_ratio: true,
         on_finish: function (data) {
           fixation_data.push(data);
         }
@@ -178,19 +219,26 @@
     choices: "NO_KEYS"
   };
 
+  var exit_full_screen = {
+    type: jsPsychFullscreen,
+    fullscreen_mode: false
+  }
+
   jsPsych.run([
     preload,
     camera_instructions,
     init_camera,
-    calibration_instructions,
-    calibration,
-    validation_instructions,
-    validation,
-    recalibrate,
-    calibration_done,
+    //enter_full_screen,
+    //calibration_instructions, 
+    //calibration,
+    //validation_instructions,
+    //validation,
+    //recalibrate,
+    //calibration_done,
     begin,
     trial,
-    show_data
+    show_data,
+    //exit_full_screen,
   ]);
 
 </script>
