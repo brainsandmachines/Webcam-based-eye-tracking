@@ -12,61 +12,75 @@
   <script src="https://unpkg.com/@jspsych/plugin-webgazer-validate@1.0.3"></script>
   <script src="https://cdn.jsdelivr.net/gh/jspsych/jspsych@jspsych@7.0.0/examples/js/webgazer/webgazer.js"></script>
   <script src="https://unpkg.com/@jspsych/extension-webgazer@1.0.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-fullscreen@1.2.1"></script>
   <link rel="stylesheet" href="https://unpkg.com/jspsych@7.3.4/css/jspsych.css" />
   <style>
-    .jspsych-btn {
-      margin-bottom: 10px;
-    }
+
+  .jspsych-btn {
+    margin: 10px;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  .jspsych-content {
+    max-width: 100%; 
+  }
+
   </style>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      var screenWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-      var screenHeight = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-
-      var css = '<style>';
-      css += 'body { margin: 0; overflow: hidden; }';
-      css += '.jspsych-content-wrapper { height: ' + screenHeight + 'px; display: flex; justify-content: center; align-items: center; }';
-      css += '.jspsych-content { max-width: ' + screenWidth + 'px; }';
-      css += '.jspsych-btn { margin-bottom: 10px; }';
-      css += '</style>';
-      document.head.innerHTML += css;
-
-      // Function to toggle fullscreen
-      function toggleFullScreen() {
-        var element = document.documentElement;
-        var requestFullScreen = element.requestFullscreen || element.mozRequestFullScreen || element.webkitRequestFullScreen || element.msRequestFullscreen;
-        var cancelFullScreen = document.exitFullscreen || document.mozCancelFullScreen || document.webkitExitFullscreen || document.msExitFullscreen;
-
-        if (!document.fullscreenElement && !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
-          requestFullScreen.call(element);
-        } else {
-          cancelFullScreen.call(document);
-        }
-      }
-
-      // Set up a key event listener to toggle fullscreen on any key press
-      document.addEventListener('keydown', function (event) {
-        toggleFullScreen();
-      });
-    });
-  </script>
 </head>
 
 <body></body>
 <script>
+
+  function getViewport() {
+    var viewPortWidth;
+    var viewPortHeight;
+
+    if (typeof window.innerWidth != 'undefined') {
+      viewPortWidth = window.innerWidth;
+      viewPortHeight = window.innerHeight;
+    } else if (
+      typeof document.documentElement != 'undefined' &&
+      typeof document.documentElement.clientWidth != 'undefined' &&
+      document.documentElement.clientWidth != 0
+    ) {
+      viewPortWidth = document.documentElement.clientWidth;
+      viewPortHeight = document.documentElement.clientHeight;
+    } else {
+      viewPortWidth = document.getElementsByTagName('body')[0].clientWidth;
+      viewPortHeight = document.getElementsByTagName('body')[0].clientHeight;
+    }
+
+    return [viewPortWidth, viewPortHeight];
+  }
+
   var css = '<style>';
-      css += 'body { background-color: rgb(127, 127, 127); }'; // Set the background color to RGB (127, 127, 127)
-      css += '</style>';
-      document.head.innerHTML += css;
+  css += 'body { background-color: rgb(127, 127, 127); }'; // Set the background color to RGB (127, 127, 127)
+  css += '</style>';
+  document.head.innerHTML += css;
 
   var jsPsych = initJsPsych({
     extensions: [
       { type: jsPsychExtensionWebgazer }
     ]
   });
+  // Hide the scrollbar for the entire document
+  document.body.style.overflow = 'auto';
+  // Get viewport width and height
+  var [viewportWidth, viewportHeight] = getViewport();
+  // Define stimulus width and height based on viewport
+  var stimulusWidth = Math.min(viewportWidth, 1024); // Set the maximum width to 768
+  var stimulusHeight = Math.min(viewportHeight, 768)*0.98; // Set the maximum height to 1024
+
+  var enter_full_screen = {
+    type: jsPsychFullscreen,
+    fullscreen_mode: true
+  }
 
   var stringArray = [];
-  for (var i = 0; i < 5; i++) {
+  for (var i = 0; i < 15; i++) {
     j = i + 1
     stringArray[i] = "https://res.cloudinary.com/dzhcwv9te/image/upload/simple" + j + ".jpg";
   }
@@ -75,6 +89,7 @@
     type: jsPsychPreload,
     images: stringArray
   }
+
   var camera_instructions = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
@@ -118,6 +133,7 @@
     choices: ['Got it'],
     post_trial_gap: 1000
   }
+
   var validation = {
     type: jsPsychWebgazerValidate,
     validation_points: [
@@ -134,32 +150,41 @@
   var recalibrate_instructions = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `
-      <p>The accuracy of the calibration is a little lower than we'd like.</p>
       <p>Let's try calibrating one more time.</p>
       <p>On the next screen, look at the dots and click on them.<p>
     `,
     choices: ['OK'],
-  }
+  };
 
-  var recalibrate = {
+  var recalibrate_trial = {
     timeline: [recalibrate_instructions, calibration, validation_instructions, validation],
     conditional_function: function () {
-      var validation_data = jsPsych.data.get().filter({ task: 'validate' }).values()[0];
+      var validation_data = jsPsych.data.get().filter({ task: 'validate' }).last(1).values()[0];
+      var minimum_percent_acceptable = 70;
       return validation_data.percent_in_roi.some(function (x) {
-        var minimum_percent_acceptable = 70;
         return x < minimum_percent_acceptable;
       });
     },
     data: {
       phase: 'recalibration'
     }
-  }
+  };
+
+  var recalibrate_block = {
+    timeline: [recalibrate_trial],
+    loop_function: function () {
+      return recalibrate_trial.conditional_function();
+    }
+  };
 
   var calibration_done = {
     type: jsPsychHtmlButtonResponse,
-    stimulus: `
-      <p>Great, we're done with calibration!</p>
-    `,
+    stimulus: function () {
+        var validation_data = jsPsych.data.get().filter({ task: 'validate' }).last(1).values()[0];
+      return `<p>Great, we're done with calibration!</p>
+      <p style="margin-bottom:0px;"><strong>x Value:</strong> ${validation_data.percent_in_roi}</p>
+    `;
+    },
     choices: ['OK']
   }
 
@@ -175,23 +200,27 @@
 
   var trial = {
     type: jsPsychImageKeyboardResponse,
-    timeline: stringArray.map(function (url) {
-      return {
+    timeline: stringArray.map(function (url, index) {
+      var trial_timeline = [];
+      trial_timeline.push({
         stimulus: url,
+        stimulus_height: stimulusHeight,
+        maintain_aspect_ratio: true,
         on_finish: function (data) {
           fixation_data.push(data);
         }
-      };
-    }),
+      });
+
+      return trial_timeline;
+    }).flat(),
     choices: "NO_KEYS",
     trial_duration: 3000,
     post_trial_gap: 1000,
-    //fullscreen: true,  // Set fullscreen property to true
     extensions: [
       {
         type: jsPsychExtensionWebgazer,
         params: { targets: ['#jspsych-image-keyboard-response-stimulus'] }
-      }
+      },
     ]
   }
 
@@ -205,19 +234,26 @@
     choices: "NO_KEYS"
   };
 
+  var exit_full_screen = {
+    type: jsPsychFullscreen,
+    fullscreen_mode: false
+  }
+
   jsPsych.run([
     preload,
     camera_instructions,
     init_camera,
-    calibration_instructions,
+    // enter_full_screen,
+    calibration_instructions, 
     calibration,
     validation_instructions,
     validation,
-    recalibrate,
+    recalibrate_block,
     calibration_done,
     begin,
     trial,
-    show_data
+    show_data,
+    // exit_full_screen,
   ]);
 
 </script>
