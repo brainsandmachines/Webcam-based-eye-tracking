@@ -30,6 +30,13 @@ image_urls = [
 
 # Loop through each image URL
 for image_url in image_urls:
+
+    # Load the image from the URL
+    image_data = requests.get(image_url).content
+    image = Image.open(BytesIO(image_data))
+
+    X, Y =image.size
+
     # Select data for the specific URL
     selected_data = df[df['stimulus'] == image_url]['webgazer_data'].iloc[0]
     selected_target=df[df['stimulus'] == image_url]['webgazer_targets'].iloc[0] 
@@ -42,23 +49,23 @@ for image_url in image_urls:
     left= np.ones_like(x_values)*left
     width= target_list['#jspsych-image-keyboard-response-stimulus']['width']
     width= np.ones_like(x_values)*width
-    x_values= x_values- width*(left/width);
+    X_vec= np.ones_like(x_values)*X
+    x_values= x_values*X_vec/width- X_vec*(left/width);
 
     y_values = [point['y'] for point in data_list]
     top= target_list['#jspsych-image-keyboard-response-stimulus']['top']
     top= np.ones_like(x_values)*top
     height= target_list['#jspsych-image-keyboard-response-stimulus']['height']
     height= np.ones_like(x_values)*height
-    y_values= y_values- height*(top/height);
+    Y_vec= np.ones_like(x_values)*Y
+    y_values= y_values*Y_vec/height- Y_vec*(top/height);
 
-    # Load the image from the URL
-    image_data = requests.get(image_url).content
-    image = Image.open(BytesIO(image_data))
 
     # Plot the data on the image
-    plt.figure(figsize=(7.82, 5.87))  # Image size is 1024x768 pixels
-    new_im= image.resize((782,587))
-    plt.imshow(new_im)
+    plt.figure(figsize=(X/100, Y/100))  # Image size is 1024x768 pixels
+    # new_im= image.resize((782,587))
+    # plt.imshow(new_im)
+    plt.imshow(image)
 
     # # Plot x and y values on the image
     
