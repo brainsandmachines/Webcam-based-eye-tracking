@@ -1,0 +1,72 @@
+import numpy as np
+import os
+from typing import Union
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import pysaliency
+from sklearn.model_selection import LeaveOneOut
+from scipy.stats import gaussian_kde
+from pysaliency.baseline_utils import KDEGoldModel
+
+#os.environ['PATH'] = f"C:\\Program Files\\MATLAB\\R2024a\\bin;{os.environ['PATH']}"
+mit_stimuli, mit_fixations = pysaliency.get_mit1003(location='pysaliency_datasets')
+
+# Initialize potential bandwidths to test
+bandwidths = np.linspace(0.1, 1.0, 10)
+
+# Initialize a DataFrame to store the results
+#results_df = pd.DataFrame(columns=['Image', 'TestSubject', 'Bandwidth', 'LogProb'])
+
+results = []
+
+# Unique subjects
+unique_subjects = np.unique(mit_fixations.subjects)
+
+for test_subject in unique_subjects:
+    # Filter fixations to exclude the test subject
+    train_indices = np.where(mit_fixations.subjects != test_subject)[0]
+    train_fixations = mit_fixations.filter(train_indices) 
+
+    for bandwidth in bandwidths:
+        # Initialize KDE model with current bandwidth for training data
+        model = KDEGoldModel(mit_stimuli, train_fixations, bandwidth)
+        
+        # For each image, calculate the log density for the test subject's data
+        for i, stimulus_id in enumerate(mit_stimuli.stimulus_ids):
+            # Filter fixations for the current image and test subject
+            img_indices = np.where((mit_fixations.subjects == test_subject) & (mit_fixations.n == i))[0]
+            if len(img_indices) == 0:
+                continue  # Skip if no fixations for this image and subject
+
+            # extract the x and y coordinates of the fixations identified by img_indices
+            # and create a tuple containing two arrays: one for x coordinates
+            # and one for y coordinates of the fixations on the current image by the test subject.
+            test_fixations_for_image = mit_fixations.x[img_indices], mit_fixations.y[img_indices]
+            
+            # Get the index of the stimulus_id in the list of stimulus_ids
+            stimulus_index = mit_stimuli.stimulus_ids.index(stimulus_id)
+
+            # Use the index to access the stimulus data from mit_stimuli.stimuli
+            stimulus_data = mit_stimuli.stimuli[stimulus_index]
+            
+            # Now you can use stimulus_data with your model
+            log_prob = np.sum(model.log_density(stimulus_data))
+            
+            # Compute the log probability of the fixations given the density
+            #log_prob = sum(log_density[fixation[1], fixation[0]] for fixation in zip(*test_fixations_for_image))
+            
+            # Append results to the DataFrame
+            # Collect each row of results
+            results.append({
+                'Image': i, 
+                'TestSubject': test_subject, 
+                'Bandwidth': bandwidth, 
+                'LogProb': log_prob
+            })
+
+        # Convert the accumulated results into a DataFrame
+        results_df = pd.DataFrame(results)
+
+# After collecting data in results_df, you can analyze it to find the best bandwidth for each subject
+# and perform any further analysis you're interested in.
