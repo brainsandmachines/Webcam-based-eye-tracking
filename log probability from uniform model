@@ -1,0 +1,48 @@
+import pysaliency
+from pysaliency.models import UniformModel
+import numpy as np
+import pandas as pd
+
+mit_stimuli, mit_fixations = pysaliency.get_mit1003(location='pysaliency_datasets')
+
+image_indices = [205,39,200, 196, 52, 222, 0 ,197, 189, 216, 5, 34, 231, 35, 193, 38, 213, 41, 46, 183, 191, 234,50 ,55,184,204,217,210,20,233,224,53,57,195,230,208,45,2,218,186,54,214,229,194,211,180,15,43,185,190]
+
+
+results = []
+
+# Unique subjects
+unique_subjects = np.unique(mit_fixations.subjects)
+
+reduced_stimuli, reduced_fixations = pysaliency.create_subset(mit_stimuli, mit_fixations, image_indices)
+
+#find the number of fixations per subject
+fixations_per_subject = []
+for test_subject_index in range(len(unique_subjects)):
+
+    subject_fixations = reduced_fixations[reduced_fixations.subjects == test_subject_index]
+    fixations_per_subject.append(len(subject_fixations.x))
+
+
+for test_subject_index in range(len(unique_subjects)):
+    test_subject = unique_subjects[test_subject_index]
+    subject_test_indices = np.where(reduced_fixations.train_subjects == test_subject)[0]
+    test_fixations = reduced_fixations.filter_fixation_trains(subject_test_indices)
+    
+    # Create an instance of the UniformModel
+    model = UniformModel()
+    # Calculate the log likelihoods for these fixations
+    log_likelihoods = model.log_likelihoods(reduced_stimuli, test_fixations)
+
+    log_prob = np.sum(log_likelihoods)
+
+    # Append results to the DataFrame
+    results.append({ 
+        'TestSubject': test_subject,
+        'LogProb': log_prob,
+        'normalized LogProb': log_prob / fixations_per_subject[test_subject_index],
+        'num of Fixations': fixations_per_subject[test_subject_index]
+    })
+
+results_df = pd.DataFrame(results)
+saved_results = results_df.to_csv('results_uniform.csv', index=False)
+print(results_df)
