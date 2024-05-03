@@ -64,6 +64,7 @@ for test_subject_index in range(len(unique_subjects)):
 
 
 #     # Calculate the log likelihoods for these fixations
+#The method uses the _log_density method of the ShuffledBaselineModel to calculate the likelihoods, and then takes the logarithm of these likelihoods
      log_likelihoods = model.log_likelihoods(reduced_stimuli, test_fixations)
 
 #     #convert log_likelihoods to be in log2 becuease the log_likelihoods are in exp base
