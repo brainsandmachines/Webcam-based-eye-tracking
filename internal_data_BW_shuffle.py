@@ -103,7 +103,7 @@ for test_subject_index in range(len(unique_subjects)):
 #     # test_subject_index += 1
 
 results_df = pd.DataFrame(results)
-saved_results = results_df.to_csv('/home/hadarkatz/IG_results_ourDATA.csv', index=False)
+saved_results = results_df.to_csv('/home/hadarkatz/IG_results_ourDATA_shuffle.csv', index=False)
 print(results_df)
 #max_IG_per_subject = results_df.groupby('subject')['SumInformationGain'].max()
 
