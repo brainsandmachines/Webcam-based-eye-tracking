@@ -1,4 +1,6 @@
-# # 5/5 
+
+
+# # 5/5 - the code is working
 # # this is the code with information_gain for our subjects
 # # using only the 50 images instead of all 1003
 
@@ -14,6 +16,7 @@ from scipy.stats import gaussian_kde
 from pysaliency.baseline_utils import KDEGoldModel
 from pysaliency import Fixations
 import pickle
+from pysaliency.models import ShuffledBaselineModel
 
 
 # # Load the fixation_trains object from the file
@@ -32,7 +35,7 @@ def get_mit1003_corrected(*args, **kwargs):
 mit_stimuli, mit_fixations = get_mit1003_corrected(location='pysaliency_datasets')
 
 #Initialize potential bandwidths to test
-bandwidths = np.linspace(0.01, 0.5, 40)
+bandwidths = np.linspace(0.1, 0.8, 40)
 
 # # image_indices = [53,36,46,34,70,84,0,35,21,69,5,12,94,22,27,32,63,39,45,15,24,97,61,80,16,52,71,59,68,96,86,75,82,33,93,57,44,2,76,18,78,65,92,28,60,11,30,42,17,23]
 image_indices = [205,39,200, 196, 52, 222, 0 ,197, 189, 216, 5, 34, 231, 35, 193, 38, 213, 41, 46, 183, 191, 234,50 ,55,184,204,217,210,20,233,224,53,57,195,230,208,45,2,218,186,54,214,229,194,211,180,15,43,185,190]
@@ -66,16 +69,18 @@ for test_subject_index in range(len(unique_subjects)):
 for test_subject_index in range(len(unique_subjects)):
      test_subject = unique_subjects[test_subject_index] # this line in unnecessary becuase it equal to test_subject_index?
 #    # Filter fixations to exclude the test subject
-     train_indices = np.where(my_fixations.train_subjects != test_subject)[0]
+     train_indices = np.where(my_fixations.subjects != test_subject)[0]
      train_fixations = my_fixations.filter(train_indices) 
 
      for bandwidth in bandwidths:
          subject_test_indices = np.where(my_fixations.subjects == test_subject)[0]
-         test_fixations = my_fixations.filter_fixation_trains(subject_test_indices)
-         
+         #test_fixations = my_fixations.filter_fixation_trains(subject_test_indices)
+         test_fixations = my_fixations.filter(subject_test_indices)
+    
          # Initialize KDE model with current bandwidth for training data
          # model = KDEGoldModel(mit_stimuli, train_fixations, bandwidth)
-         model = KDEGoldModel(reduced_stimuli, train_fixations, bandwidth)
+         parent_model = KDEGoldModel(reduced_stimuli, train_fixations, bandwidth)
+         model = ShuffledBaselineModel(parent_model, reduced_stimuli, compute_size=(500, 500), library='numpy', prepopulate_cache=True)
          # Calculate the log likelihoods for these fixations
          ig = model.information_gains(reduced_stimuli, test_fixations)
         
