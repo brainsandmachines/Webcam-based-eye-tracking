@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <script src="https://unpkg.com/jspsych@7.3.4"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-image-keyboard-response@1.1.3"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-webgazer-init-camera@1.0.3"></script>
+  <script src="C:\Users\hadar\OneDrive\second year\Project\nisui\plugin-webgazer-calibrate_new_orig.js"></script>
+  <script src="C:\Users\hadar\OneDrive\second year\Project\nisui\plugin-webgazer-validate.js"></script>
+  <script src="C:\Users\hadar\OneDrive\second year\Project\nisui\plugin-virtual-chinrest.js"></script>
+  <!-- <script src="https://unpkg.com/@jspsych/plugin-virtual-chinrest@2.0.3"></script> -->
+  <script src="https://cdn.jsdelivr.net/gh/jspsych/jspsych@jspsych@7.0.0/examples/js/webgazer/webgazer.js"></script>
+  <script src="C:\Users\hadar\OneDrive\second year\Project\nisui\extension-webgazer.js"></script>
+  <script src="https://unpkg.com/@jspsych/plugin-fullscreen@1.2.1"></script>
+  <link rel="stylesheet" href="https://unpkg.com/jspsych@7.3.4/css/jspsych.css" />
+  <style>
+
+  .jspsych-btn {
+    margin: 10px;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  .jspsych-content {
+    max-width: 100%; 
+  }
+
+  </style>
+</head>
+
+<body></body>
+<script>
+
+  function getViewport() {
+    var viewPortWidth;
+    var viewPortHeight;
+
+    if (typeof window.innerWidth != 'undefined') {
+      viewPortWidth = screen.width;
+      viewPortHeight = screen.height;
+    } else if (
+      typeof document.documentElement != 'undefined' &&
+      typeof document.documentElement.clientWidth != 'undefined' &&
+      document.documentElement.clientWidth != 0
+    ) {
+      viewPortWidth = document.documentElement.clientWidth;
+      viewPortHeight = document.documentElement.clientHeight;
+    } else {
+      viewPortWidth = document.getElementsByTagName('body')[0].clientWidth;
+      viewPortHeight = document.getElementsByTagName('body')[0].clientHeight;
+    }
+
+    return [viewPortWidth, viewPortHeight];
+  }
+
+  var css = '<style>';
+  css += 'body { background-color: rgb(127, 127, 127); }'; // Set the background color to RGB (127, 127, 127)
+  css += '</style>';
+  document.head.innerHTML += css;
+
+  var jsPsych = initJsPsych({
+    extensions: [
+      { type: jsPsychExtensionWebgazer }
+    ]
+  });
+
+  var pix2deg // set global variable for px2deg
+
+  var measure_participantANDscreen_dist = {
+    type: jsPsychVirtualChinrest,
+    blindspot_reps: 3,
+    resize_units: "none",
+    item_path: "https://res.cloudinary.com/dzhcwv9te/image/upload/v1718364107/card.jpg_qhynvl.png",
+    on_finish: function(data) {
+      pix2deg = data.px2deg; // Save the pixel to degree conversion factor
+    }
+  };
+
+  // Hide the scrollbar for the entire document
+  document.body.style.overflow = 'auto';
+  // Get viewport width and height
+  var [viewportWidth, viewportHeight] = getViewport();
+  // Define stimulus width and height based on viewport
+  var stimulusWidth = Math.min(viewportWidth, 1024); // Set the maximum width to 1024
+  //var stimulusHeight = Math.min(viewportHeight, 768)*0.98; // Set the maximum height to 768
+  var stimulusHeight = Math.min(viewportHeight, 1024);
+
+
+  var enter_full_screen = {
+    type: jsPsychFullscreen,
+    fullscreen_mode: true
+  }
+
+    // Function to calculate stimulus height based on image dimensions
+  function calculateStimulusHeight(img) {
+    if (img.width === 1024) {
+      return (img.height / 1024) * 27.7 * pix2deg;
+    } else if (img.height === 1024) {
+      return 27.7 * pix2deg;
+    }
+  }
+
+
+var stringArray = [];
+
+var randomNumbers = [54,37,47,35,71,85,1,36,22,70,6,13,95,23,28,33,64,40,46,16,25,98,62,81,17,53,72,60,69,97,87,76,83,34,94,58,45,3,77,19,79,66,93,29,61,12,31,43,18,24]
+for (var i = 0; i < 50; i++) {
+       // j = i + 1
+    stringArray[i] = "https://res.cloudinary.com/dk2mwod5t/image/upload/" + randomNumbers[i] + ".jpg";
+    stringArray[i+50] = "https://res.cloudinary.com/dk2mwod5t/image/upload/" +  randomNumbers[i] + ".jpg";
+}
+    
+
+  var preload = {
+    type: jsPsychPreload,
+    images: stringArray
+  }
+
+  var preload2 = {
+    type: jsPsychPreload,
+    images: "https://res.cloudinary.com/dzhcwv9te/image/upload/v1718364107/card.jpg_qhynvl.png"
+  }
+
+  var camera_instructions = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+      <p>In order to participate you must allow the experiment to use your camera.</p>
+      <p>You will be prompted to do this on the next screen.</p>
+      <p>If you do not wish to allow use of your camera, you cannot participate in this experiment.<p>
+      <p>It may take up to 30 seconds for the camera to initialize after you give permission.</p>
+    `,
+    choices: ['Got it'],
+  }
+
+  var init_camera = {
+    type: jsPsychWebgazerInitCamera,
+    on_start: function (data) {
+        jsPsych.extensions.webgazer.showPredictions();
+    }
+  }
+
+  var calibration_instructions = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+      <p>Now you'll calibrate the eye tracking, so that the software can use the image of your eyes to predict where you are looking.</p>
+      <p>You'll see a series of dots appear on the screen. Look at each dot and click on it.</p>
+    `,
+    choices: ['Got it'],
+  }
+
+  var calibration = {
+    type: jsPsychWebgazerCalibrate,
+    calibration_points: [
+      [25, 25], [75, 25], [50, 50], [25, 75], [75, 75]
+    ],
+    repetitions_per_point: 2,
+    randomize_calibration_order: true,
+    // calibration_mode: 'view'
+  }
+
+  var validation_instructions = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: `
+      <p>Now we'll measure the accuracy of the calibration.</p>
+      <p>Look at each dot as it appears on the screen.</p>
+      <p style="font-weight: bold;">You do not need to click on the dots this time.</p>
+    `,
+    choices: ['Got it'],
+    post_trial_gap: 1000
+  }
+
+  var validation = {
+    type: jsPsychWebgazerValidate,
+    validation_points: [
+      [25, 25], [75, 25], [50, 50], [25, 75], [75, 75]
+    ],
+    roi_radius: 200,
+    time_to_saccade: 1000,
+    validation_duration: 2000,
+    data: {
+      task: 'validate'
+    }
+  }
+
+  var recalibrate_instructions = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: function () {
+        var validation_data = jsPsych.data.get().filter({ task: 'validate' }).last(1).values()[0];
+        return `
+            <p>Let's try calibrating one more time.</p>
+            <p>On the next screen, look at the dots and click on them.<p>
+            <p style="margin-bottom:0px;"><strong>x Value:</strong> ${validation_data.percent_in_roi}</p>
+        `;
+    },
+    choices: ['OK'],
+};
+
+  var recalibrate_trial = {
+    timeline: [recalibrate_instructions, calibration, validation_instructions, validation],
+    conditional_function: function () {
+      var validation_data = jsPsych.data.get().filter({ task: 'validate' }).last(1).values()[0];
+      var minimum_percent_acceptable = 70;
+      return validation_data.percent_in_roi.some(function (x) {
+        return x < minimum_percent_acceptable;
+      });
+    },
+    data: {
+      phase: 'recalibration'
+    }
+  };
+
+  var recalibrate_block = {
+    timeline: [recalibrate_trial],
+    loop_function: function () {
+      return recalibrate_trial.conditional_function();
+    },
+  };
+
+  var calibration_done = {
+    type: jsPsychHtmlButtonResponse,
+    stimulus: function () {
+        var validation_data = jsPsych.data.get().filter({ task: 'validate' }).last(1).values()[0];
+      return `<p>Great, we're done with calibration!</p>
+      <p style="margin-bottom:0px;"><strong>x Value:</strong> ${validation_data.percent_in_roi}</p>
+    `;
+    },
+    choices: ['OK']
+  }
+
+  var begin = {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: `<p>The next screen will show an image to demonstrate adding the webgazer extension to a trial.</p>
+          <p>Just look at the image while eye tracking data is collected. The trial will end automatically.</p>
+          <p>Press any key to start.</p>
+        `
+  }
+
+var fixation_data = [];
+var timeline = [];
+
+stringArray.forEach(function(url) {
+    var stimulusTrial = {
+      type: jsPsychImageKeyboardResponse,
+      stimulus: url,
+      maintain_aspect_ratio: true,
+      trial_duration: 3000,
+      stimulus_height: function() {
+        var img = new Image();
+        img.src = url;
+        return calculateStimulusHeight(img)-2;
+      },
+      on_finish: function(data) {
+        fixation_data.push(data);
+      }
+    };
+
+    timeline.push(stimulusTrial);
+    timeline.push(showCalibrationPoints());
+    timeline.push(showCalibrationPoint2());
+  });
+
+
+var trial = {
+  type: jsPsychImageKeyboardResponse,
+  timeline: timeline,
+  choices: "NO_KEYS",
+  //trial_duration: 3000,
+  //post_trial_gap: 1000,
+  extensions: [
+    {
+      type: jsPsychExtensionWebgazer,
+      params: { targets: ['#jspsych-image-keyboard-response-stimulus'] }
+    },
+  ]
+};
+
+  function showCalibrationPoints() {
+  return {
+    //console.log("showCalibrationPoints() function is being called"),
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: function() {
+      var point_size = 20;
+      var viewport = getViewport();
+      var viewportWidth = viewport[0];
+      var viewportHeight = viewport[1];
+     // var calibrationPoint1 = '<div id="calibration-point-1" style="width:' + point_size + 'px; height:' + point_size + 'px; border-radius:' + point_size + 'px; border:1px solid #000; background-color:#333; position:absolute; left:' + Math.random() * 100 + '%; top:' + Math.random() * 100 + '%;"></div>';
+      var calibrationPoint1 = '<div id="calibration-point-1" style="width:' + point_size + 'px; height:' + point_size + 'px; border-radius:' + point_size + 'px; border:2px solid #000; background-color:rgba(255,0,0,1); position:absolute; left:' + Math.random() * (viewportWidth - point_size - 17) + 'px; top:' + Math.random() * (viewportHeight - point_size - 17) + 'px;"></div>';
+      return calibrationPoint1;
+    },
+    choices: "NO_KEYS",
+    response_ends_trial: true,
+    on_load: function() {
+        document.querySelector('#calibration-point-1').addEventListener('click', function(event) {
+          var x = event.clientX;
+          var y = event.clientY;
+          webgazer.recordScreenPosition(x, y, "click");
+          jsPsych.finishTrial();
+        });
+    }
+  };
+}
+
+function showCalibrationPoint2() {
+  return {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: function() {
+      var point_size = 20;
+      var calibrationPoint2 = '<div id="calibration-point-2" style="width:' + point_size + 'px; height:' + point_size + 'px; border-radius:' + point_size + 'px; border:2px solid #000; background-color:rgba(255,0,0,1); position:absolute; left:50%; top:50%;"></div>';
+      return calibrationPoint2;
+    },
+    choices: "NO_KEYS",
+    response_ends_trial: true,
+    on_load: function() {
+        document.querySelector('#calibration-point-2').addEventListener('click', function(event) {
+          var x1 = event.clientX;
+          var y1 = event.clientY;
+          webgazer.recordScreenPosition(x1, y1, "click");
+          jsPsych.finishTrial();
+        });
+    }
+  };
+}
+
+
+  var show_data = {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: function () {
+      var trial_json = JSON.stringify(fixation_data, null, 2);
+      return `<p style="margin-bottom:0px;"><strong>All Trials Data:</strong></p>
+            <pre style="margin-top:0px;text-align:left;">${trial_json}</pre>`;
+    },
+    choices: "NO_KEYS"
+  };
+
+  var exit_full_screen = {
+    type: jsPsychFullscreen,
+    fullscreen_mode: false
+  }
+
+  jsPsych.run([
+    preload,
+    preload2,
+    camera_instructions,
+    init_camera,
+    enter_full_screen, // Enter fullscreen mode at the start of the experiment
+    measure_participantANDscreen_dist,
+    calibration_instructions, 
+    calibration,
+    validation_instructions,
+    validation,
+    recalibrate_block,
+    calibration_done,
+    begin,
+    trial,
+    show_data,
+    exit_full_screen, // Exit fullscreen mode at the end of the experiment
+]);
+
+  
+
+</script>
+
+</html>
