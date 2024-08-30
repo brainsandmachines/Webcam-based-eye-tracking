@@ -1,4 +1,20 @@
-experiment code:
-300 images from MIT1003 database. 
-using jspsych webgazer extantion recording their gaze path on a separate computer as they view each image in full screen for 3 seconds separated by 1 second of viewing a gray screen.
-grey screen color tone: rgb(127, 127, 127)
+Webcam-Based Eye Tracking: Analysis and Code
+==========
+
+**Overview:**
+
+This repository contains the code, data, and documentation for the project titled "Extending Free-Viewing Research Beyond the Laboratory: Evaluating Web-Based Eye Tracking Versus Laboratory Conditions." This study aims to assess the feasibility of using webcam-based eye tracking for remote experiments by comparing the results with a well-established laboratory-based eye-tracking dataset- MIT1003 which is avaliable at [https://people.csail.mit.edu/tjudd/WherePeopleLook/index.html].
+
+**1. JS experiment**
+The experiment is written in JavaScrip using JsPsych libarary with the WebGazer extantion. the experiment encludes 'chin rest' plugin to asses the visual angle of the participant, a calibration step and validation. after these steps the experiment begins, participent view 50 images from MIT1003 twice (overall 100 images) with a short calibration step between images.
+to save the data loaclly type in the developer console:
+```
+  jsPsych.data.get().localSave('csv','mydata.csv');
+```
+
+**2. Pysaliency**
+in our data analysis 
+
+**Dependencies:**
+you need to install these packages:
+-pysaliency
