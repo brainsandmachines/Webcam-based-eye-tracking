@@ -13,7 +13,10 @@ to save the data loaclly type in the developer console:
 ```
 
 **2. Pysaliency**
-in our data analysis 
+in our data analysis we used pysaliency library [https://github.com/matthias-k/pysaliency?tab=readme-ov-file#using-octave]
+Pysaliency uses certain types for the fixations. in order to use pysaliecy function on the data colleceted from the experiment we used **csv2pkl_one_subject.py**
+
+
 
 **Dependencies:**
 you need to install these packages:
