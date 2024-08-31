@@ -8,6 +8,8 @@ This repository contains the code, data, and documentation for the project title
 **1. JS experiment**
 The experiment is written in JavaScript using the JsPsych library with the WebGazer extension. The experiment includes a 'chin rest' plugin to assess the visual angle of the participant, as well as calibration and validation steps. After these steps, the experiment begins, and participants view 50 images from the MIT1003 dataset twice (for a total of 100 images), with a short calibration step between images.
 
+To select the 50 images used in the experiment, we generated 50 random numbers, which correspond to the image indices in the MIT1003 dataset. These numbers are stored in the randomNumbers.json file located in the data folder.
+
 To save the data locally, type the following command in the developer console:
 ```
   jsPsych.data.get().localSave('csv','mydata.csv');
