@@ -13,9 +13,13 @@ to save the data loaclly type in the developer console:
 ```
 * notice that we used some of our costum plug-ins that are avaliable in the experiment folder. (chin-rest, calibration, validation, and webgazer extention).
 
-**2. Pysaliency**
-in our data analysis we used pysaliency library [https://github.com/matthias-k/pysaliency?tab=readme-ov-file#using-octave]
+**2. Data Analysis**
+* pysaliency: in our data analysis we used pysaliency library [https://github.com/matthias-k/pysaliency?tab=readme-ov-file#using-octave]
 Pysaliency uses certain types for the fixations. in order to use pysaliecy function on the data colleceted from the experiment we used **csv2pkl_one_subject.py**
+
+* classification: we used the I-DT algorithm for classification with some adjusments- the updated algoritm is in the folder
+
+**3. Visualizations**
 
 
 
