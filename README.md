@@ -11,6 +11,7 @@ to save the data loaclly type in the developer console:
 ```
   jsPsych.data.get().localSave('csv','mydata.csv');
 ```
+* notice that we used some of our costum plug-ins that are avaliable in the experiment folder. (chin-rest, calibration, validation, and webgazer extention).
 
 **2. Pysaliency**
 in our data analysis we used pysaliency library [https://github.com/matthias-k/pysaliency?tab=readme-ov-file#using-octave]
